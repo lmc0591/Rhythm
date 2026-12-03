@@ -596,6 +596,77 @@
       white-space: nowrap;
     }
     .toast.show { display: block; }
+
+    /* 필수 닉네임 등록 모달 */
+    .nick-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 20, 0.88);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .nick-modal-backdrop.show {
+      display: flex;
+    }
+    .nick-modal-card {
+      width: 100%;
+      max-width: 360px;
+      background: linear-gradient(165deg, #1e293b 0%, #0f172a 100%);
+      border: 2px solid #38bdf8;
+      border-radius: 20px;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 24px rgba(56, 189, 248, 0.25);
+      animation: modalPop 0.2s ease-out;
+    }
+    @keyframes modalPop {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .nick-modal-icon { font-size: 38px; margin-bottom: 8px; }
+    .nick-modal-title { font-size: 18px; font-weight: 900; color: #fbbf24; margin-bottom: 6px; }
+    .nick-modal-desc { font-size: 12.5px; color: #cbd5e1; margin-bottom: 16px; line-height: 1.45; }
+    .nick-modal-input {
+      width: 100%;
+      background: #090d16;
+      border: 2px solid #475569;
+      color: #ffffff;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 8px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .nick-modal-input:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+    .nick-modal-err {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #f87171;
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+    .nick-modal-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+      color: #ffffff;
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 900;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+    }
+    .nick-modal-btn:active { transform: scale(0.98); }
   </style>
 </head>
 <body>
@@ -616,7 +687,7 @@
     <!-- DJ 닉네임 설정 -->
     <div class="nick-bar">
       <span style="font-size:12.5px; font-weight:800; color:#cbd5e1; white-space:nowrap;">🎧 DJ 닉네임:</span>
-      <input type="text" id="djNickInput" maxlength="10" placeholder="닉네임 예 : 이로로" class="nick-input" />
+      <input type="text" id="djNickInput" maxlength="10" placeholder="필수: 본인 닉네임 입력 (예: 이로로)" class="nick-input" />
       <button type="button" id="btnSaveNick" class="btn-save-nick">저장</button>
     </div>
 
@@ -715,6 +786,19 @@
       </div>
     </section>
   </main>
+
+  
+  <!-- 필수 닉네임 설정 모달 -->
+  <div id="nickModal" class="nick-modal-backdrop">
+    <div class="nick-modal-card">
+      <div class="nick-modal-icon">🎧</div>
+      <div class="nick-modal-title">DJ 닉네임 등록 (필수)</div>
+      <div class="nick-modal-desc">정확한 랭킹 집계를 위해<br/><strong>본인만의 DJ 닉네임</strong>을 먼저 지정해 주세요!</div>
+      <input type="text" id="modalNickInput" maxlength="10" placeholder="닉네임 입력 (2~10자, 예: 이로로)" class="nick-modal-input" />
+      <div id="modalNickErr" class="nick-modal-err"></div>
+      <button type="button" id="btnConfirmModalNick" class="nick-modal-btn">닉네임 저장하고 시작하기</button>
+    </div>
+  </div>
 
   <div id="toastMsg" class="toast">복사되었습니다!</div>
 
@@ -1001,9 +1085,15 @@
 
     // ==================== 4. 디바이스 감지 및 기본 모드 자동 세팅 ====================
     const isMobileScreen = window.matchMedia("(max-width: 768px)").matches || ("ontouchstart" in window && window.innerWidth < 900);
-    const savedNick = localStorage.getItem("arcade_nick");
-    let playerNick = savedNick || "이로로";
-    if (savedNick) document.getElementById("djNickInput").value = savedNick;
+    // 기존 자동 기본값("이로로") 미저장 상태 방지: 명시적으로 직접 저장한 닉네임만 인정
+    const isNickConfirmed = localStorage.getItem("arcade_nick_confirmed") === "Y";
+    const rawSavedNick = (localStorage.getItem("arcade_nick") || "").trim();
+    let playerNick = (isNickConfirmed && rawSavedNick) ? rawSavedNick : "";
+    let pendingTrackId = null;
+
+    if (playerNick) {
+      document.getElementById("djNickInput").value = playerNick;
+    }
 
     // 모바일 접속 시 엄지 플레이가 가장 쾌적한 4K 모드를 기본 활성화, PC는 5KS 기본 활성화
     let currentMode = isMobileScreen ? "4K" : "5KS";
@@ -1034,15 +1124,66 @@
       setTimeout(() => el.classList.remove("show"), 2200);
     }
 
-    document.getElementById("btnSaveNick").addEventListener("click", () => {
-      const v = document.getElementById("djNickInput").value.trim();
-      if (!v) { showToast("DJ 닉네임을 입력해 주세요!"); return; }
+    function applyValidNickname(rawVal, errEl) {
+      const v = (rawVal || "").trim();
+      if (!v) {
+        if (errEl) errEl.textContent = "⚠️ 닉네임을 입력해 주세요!";
+        else showToast("⚠️ DJ 닉네임을 입력해 주세요!");
+        return false;
+      }
+      if (v.length < 2) {
+        if (errEl) errEl.textContent = "⚠️ 닉네임은 2글자 이상 입력해 주세요!";
+        else showToast("⚠️ 닉네임은 2글자 이상 입력해 주세요!");
+        return false;
+      }
       playerNick = v;
       localStorage.setItem("arcade_nick", playerNick);
+      localStorage.setItem("arcade_nick_confirmed", "Y");
+      document.getElementById("djNickInput").value = playerNick;
+      document.getElementById("modalNickInput").value = playerNick;
+      if (errEl) errEl.textContent = "";
+      document.getElementById("nickModal").classList.remove("show");
       Synth.uiClick();
       showToast("🎧 DJ [" + playerNick + "] 프로필 저장 완료!");
       if (activeTrack) renderRanking();
+      return true;
+    }
+
+    function openNickModal(nextTrackId = null) {
+      pendingTrackId = nextTrackId;
+      document.getElementById("modalNickErr").textContent = "";
+      document.getElementById("nickModal").classList.add("show");
+      setTimeout(() => document.getElementById("modalNickInput").focus(), 80);
+    }
+
+    document.getElementById("btnSaveNick").addEventListener("click", () => {
+      applyValidNickname(document.getElementById("djNickInput").value, null);
     });
+    document.getElementById("djNickInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        applyValidNickname(document.getElementById("djNickInput").value, null);
+      }
+    });
+
+    document.getElementById("btnConfirmModalNick").addEventListener("click", () => {
+      const ok = applyValidNickname(document.getElementById("modalNickInput").value, document.getElementById("modalNickErr"));
+      if (ok && pendingTrackId) {
+        const tid = pendingTrackId;
+        pendingTrackId = null;
+        startTrack(tid);
+      }
+    });
+    document.getElementById("modalNickInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        document.getElementById("btnConfirmModalNick").click();
+      }
+    });
+
+    if (!playerNick) {
+      openNickModal(null);
+    }
 
     // 시드 기반 결정론적 채보 생성기
     function makeSeededRng(seedStr) {
@@ -1349,6 +1490,16 @@
     });
 
     window.startTrack = function(trackId) {
+      if (!playerNick) {
+        const typed = document.getElementById("djNickInput").value.trim();
+        if (typed.length >= 2) {
+          applyValidNickname(typed, null);
+        } else {
+          Synth.uiClick();
+          openNickModal(trackId);
+          return;
+        }
+      }
       Synth.unlock();
       Synth.uiClick();
       stopGameLoop();
