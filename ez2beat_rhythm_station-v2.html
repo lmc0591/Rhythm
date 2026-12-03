@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>🎧 Made by 민철 / EZ2-BEAT 모바일 리듬 스테이션</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+    }
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: #090d16;
+      color: #f8fafc;
+      line-height: 1.45;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+    }
+    body { padding-bottom: 50px; }
+    body.playing-lock {
+      overflow: hidden;
+      height: 100dvh;
+      padding-bottom: 0;
+      touch-action: none;
+    }
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; touch-action: manipulation; }
+
+    /* 상단 헤더 */
+    .top-bar {
+      background: linear-gradient(135deg, #0f172a 0%, #311042 50%, #1d4ed8 100%);
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+      border-bottom: 3px solid #38bdf8;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+    }
+    body.playing-lock .top-bar { display: none; }
+
+    .top-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .app-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+    }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+    .nav-btn {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.28);
+      color: #ffffff;
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .nav-btn.muted {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #f87171;
+      color: #fecaca;
+    }
+
+    .wrap { max-width: 720px; margin: 0 auto; padding: 14px; }
+    body.playing-lock .wrap {
+      padding: 0;
+      max-width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 닉네임 바 */
+    .nick-bar {
+      background: #131c2e;
+      border: 1px solid #293548;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    body.playing-lock .nick-bar { display: none; }
+    .nick-input {
+      flex: 1;
+      background: #090d16;
+      border: 1px solid #475569;
+      color: #ffffff;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .btn-save-nick {
+      background: #38bdf8;
+      color: #090d16;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    /* 모드 & 배속 컨트롤 패널 */
+    .option-panel {
+      background: linear-gradient(180deg, #162033 0%, #0f172a 100%);
+      border: 1.5px solid #334155;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .opt-label {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #fbbf24;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .mode-tab {
+      background: #090d16;
+      border: 1.5px solid #334155;
+      color: #94a3b8;
+      padding: 10px 4px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 900;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+    .mode-tab span { display: block; font-size: 10px; font-weight: 700; color: #64748b; margin-top: 2px; }
+    .mode-tab.active {
+      background: linear-gradient(135deg, #1d4ed8 0%, #7c3aed 100%);
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
+    }
+    .mode-tab.active span { color: #e0f2fe; }
+
+    .sub-opt-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .speed-group {
+      display: flex;
+      flex: 1;
+      min-width: 230px;
+      gap: 4px;
+      background: #090d16;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid #293548;
+    }
+    .spd-btn {
+      flex: 1;
+      padding: 7px 4px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #94a3b8;
+    }
+    .spd-btn.active {
+      background: #fbbf24;
+      color: #090d16;
+    }
+    .toggle-pill-btn {
+      background: #090d16;
+      border: 1px solid #475569;
+      color: #cbd5e1;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .toggle-pill-btn.on {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #34d399;
+      color: #6ee7b7;
+    }
+
+    .mobile-tip-banner {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 필터 & 트랙 리스트 (18곡) */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-chip {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .filter-chip.active {
+      background: #38bdf8;
+      border-color: #bae6fd;
+      color: #090d16;
+    }
+
+    .track-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 560px) {
+      .track-grid { grid-template-columns: 1fr; }
+    }
+    .track-card {
+      background: #131c2e;
+      border: 2px solid #293548;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .track-card:active { transform: scale(0.98); border-color: #38bdf8; }
+    .disc-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,0.3);
+      box-shadow: 0 0 12px rgba(0,0,0,0.5);
+    }
+    .track-info { flex: 1; min-width: 0; }
+    .track-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+    .genre-tag {
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(255,255,255,0.1);
+      color: #e2e8f0;
+    }
+    .lv-badge {
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .lv-easy { background: #065f46; color: #6ee7b7; }
+    .lv-norm { background: #1e40af; color: #93c5fd; }
+    .lv-hard { background: #9a3412; color: #fdba74; }
+    .lv-boss { background: #881337; color: #fda4af; border: 1px solid #f43f5e; }
+
+    .track-title {
+      font-size: 14.5px;
+      font-weight: 900;
+      color: #f8fafc;
+      margin: 3px 0 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-meta {
+      font-size: 11px;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .track-best { color: #fbbf24; font-weight: 800; }
+
+    /* ==================== 인게임 모바일 풀스크린 스테이지 ==================== */
+    #stageView {
+      display: none;
+    }
+    body.playing-lock #stageView {
+      display: flex !important;
+      flex-direction: column;
+      flex: 1;
+      height: 100dvh;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+      background: #050811;
+    }
+
+    .stage-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: calc(6px + env(safe-area-inset-top, 0px)) 10px 6px;
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+    }
+    .btn-stage-ctrl {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .btn-stage-ctrl.restart { background: #0284c7; border-color: #38bdf8; }
+
+    .rhythm-cabinet {
+      background: #050811;
+      border: 2px solid #334155;
+      border-radius: 16px;
+      padding: 8px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+    }
+    body.playing-lock .rhythm-cabinet {
+      flex: 1;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+    }
+
+    .cabinet-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #090d16;
+      border-bottom: 1px solid #1e293b;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .hp-bar-wrap {
+      width: 96px;
+      height: 10px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #475569;
+    }
+    .hp-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ef4444 0%, #fbbf24 45%, #10b981 100%);
+      transition: width 0.08s linear;
+    }
+
+    /* 캔버스 래퍼: 모바일 남은 세로 높이를 꽉 채우며 화면 터치 직접 수신 */
+    .canvas-stage-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 240px;
+      display: flex;
+      background: #04060d;
+      touch-action: none;
+    }
+    canvas#rhythmCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #04060d;
+      touch-action: none;
+    }
+
+    /* 모바일 엄지 플레이 전용 대형 멀티터치 패드 덱 */
+    .touch-deck {
+      display: grid;
+      width: 100%;
+      gap: 3px;
+      background: #090d16;
+      padding: 4px 4px calc(8px + env(safe-area-inset-bottom, 0px));
+      border-top: 2px solid #38bdf8;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+    .key-pad {
+      height: clamp(86px, 19dvh, 126px);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      border: 2px solid #475569;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      color: #f8fafc;
+      touch-action: none;
+      pointer-events: none; /* 부모 컨테이너 통합 멀티터치 엔진이 좌표를 일괄 판별하여 슬라이드/동시터치 완벽 처리 */
+      position: relative;
+    }
+    .key-pad .k-cap { font-size: 16px; font-weight: 900; }
+    .key-pad .k-sub { font-size: 10px; color: #94a3b8; margin-top: 3px; }
+
+    .key-pad.lane-scr {
+      background: linear-gradient(180deg, #570c17 0%, #1f0505 100%);
+      border-color: #f43f5e;
+      color: #fda4af;
+    }
+    .key-pad.lane-blue {
+      background: linear-gradient(180deg, #0c4a6e 0%, #082f49 100%);
+      border-color: #38bdf8;
+      color: #bae6fd;
+    }
+    .key-pad.lane-gold {
+      background: linear-gradient(180deg, #78350f 0%, #451a03 100%);
+      border-color: #fbbf24;
+      color: #fef08a;
+    }
+    .key-pad.pressed {
+      transform: scale(0.96);
+      filter: brightness(1.75);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.85), inset 0 0 12px rgba(255,255,255,0.45);
+    }
+
+    /* 가로모드(Landscape) 대응: 패드 높이를 슬림하게 조정해 노트 가시성 확보 */
+    @media (max-height: 500px) and (orientation: landscape) {
+      .stage-top-bar { padding: 3px 10px; }
+      .cabinet-hud { padding: 3px 10px; }
+      .key-pad { height: 58px; }
+      .key-pad .k-cap { font-size: 13px; }
+      .key-pad .k-sub { display: none; }
+    }
+
+    /* 결과 및 순위표 영역 (플레이 종료 시 스크롤 해제 후 노출) */
+    #postStageSection {
+      display: none;
+      margin-top: 14px;
+    }
+    .result-banner {
+      background: linear-gradient(160deg, rgba(30, 27, 75, 0.95), rgba(15, 23, 42, 0.98));
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .grade-giant {
+      font-size: 46px;
+      font-weight: 900;
+      color: #fbbf24;
+      text-shadow: 0 0 20px rgba(251, 191, 36, 0.65);
+      line-height: 1.1;
+    }
+    .judge-breakdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin: 12px 0;
+      background: #090d16;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .share-row { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-retry {
+      flex: 1;
+      background: #10b981;
+      color: #052e16;
+      padding: 13px 10px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 900;
+    }
+    .btn-share {
+      flex: 1;
+      background: #fbbf24;
+      color: #090d16;
+      padding: 13px 10px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 900;
+    }
+
+    .rank-card {
+      background: #131c2e;
+      border: 1px solid #293548;
+      border-radius: 16px;
+      padding: 15px;
+    }
+    .rank-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .rank-title { font-size: 14.5px; font-weight: 900; color: #fbbf24; }
+    .manual-add-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #293548;
+    }
+    .manual-input {
+      background: #090d16;
+      border: 1px solid #475569;
+      color: #ffffff;
+      padding: 8px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .btn-add-score {
+      background: #2563eb;
+      color: #ffffff;
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .rank-list { display: flex; flex-direction: column; gap: 6px; }
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #090d16;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fbbf24;
+      color: #090d16;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      z-index: 100;
+      display: none;
+      white-space: nowrap;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <div class="top-inner">
+      <div class="app-title">
+        <span>🎧 Made by 민철 / EZ2-BEAT</span>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="btnToggleSound" class="nav-btn">🔊 사운드 ON</button>
+        <button type="button" id="btnTopTrackList" class="nav-btn">💿 선곡실</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- DJ 닉네임 설정 -->
+    <div class="nick-bar">
+      <span style="font-size:12.5px; font-weight:800; color:#cbd5e1; white-space:nowrap;">🎧 DJ 닉네임:</span>
+      <input type="text" id="djNickInput" maxlength="10" placeholder="닉네임 예 : 이로로" class="nick-input" />
+      <button type="button" id="btnSaveNick" class="btn-save-nick">저장</button>
+    </div>
+
+    <!-- [1] 로비 선곡 화면 -->
+    <section id="selectView">
+      <div class="mobile-tip-banner">
+        <span style="font-size:18px;">📱</span>
+        <span>모바일 완벽 지원! <strong>동시 멀티터치 · 드래그 슬라이드 · 레인 화면 직접 터치</strong>가 모두 작동합니다. (스마트폰은 4K 또는 5K 추천!)</span>
+      </div>
+
+      <div class="option-panel">
+        <div class="opt-label">
+          <span>🎹 키 모드 선택 (4종)</span>
+          <span id="keyGuideLabel" style="color:#38bdf8; font-size:11px;">터치패드 또는 키보드 지원</span>
+        </div>
+        <div class="mode-tabs" id="modeTabs">
+          <button type="button" class="mode-tab" data-mode="4K">4K BASIC<span>📱 엄지 추천</span></button>
+          <button type="button" class="mode-tab" data-mode="5K">5K RUBY<span>루비 믹스</span></button>
+          <button type="button" class="mode-tab" data-mode="5KS">5K + SCR<span>EZ2 정통(6줄)</span></button>
+          <button type="button" class="mode-tab" data-mode="7KS">7K + SCR<span>태블릿/PC(8줄)</span></button>
+        </div>
+
+        <div class="opt-label" style="margin-bottom:6px;">
+          <span>⚡ 노트 배속 & 모바일 편의 기능</span>
+        </div>
+        <div class="sub-opt-row">
+          <div class="speed-group" id="speedGroup">
+            <button type="button" class="spd-btn" data-spd="1.0">1.0x</button>
+            <button type="button" class="spd-btn" data-spd="1.5">1.5x</button>
+            <button type="button" class="spd-btn active" data-spd="2.0">2.0x</button>
+            <button type="button" class="spd-btn" data-spd="2.5">2.5x</button>
+            <button type="button" class="spd-btn" data-spd="3.0">3.0x</button>
+            <button type="button" class="spd-btn" data-spd="4.0">4.0x</button>
+          </div>
+          <button type="button" id="btnAutoScr" class="toggle-pill-btn">💿 오토 스크래치: OFF</button>
+          <button type="button" id="btnHaptic" class="toggle-pill-btn on">📳 터치 진동: ON</button>
+        </div>
+      </div>
+
+      <!-- 난이도 필터 -->
+      <div class="filter-row" id="diffFilters">
+        <button type="button" class="filter-chip active" data-filter="ALL">전체 수록곡 (18곡)</button>
+        <button type="button" class="filter-chip" data-filter="EASY">🟢 EASY (Lv.1~4)</button>
+        <button type="button" class="filter-chip" data-filter="NORMAL">🔵 NORMAL (Lv.5~8)</button>
+        <button type="button" class="filter-chip" data-filter="HARD">🟠 HARD (Lv.9~12)</button>
+        <button type="button" class="filter-chip" data-filter="BOSS">🔴 BOSS (Lv.13~16)</button>
+      </div>
+
+      <div id="trackGrid" class="track-grid"></div>
+    </section>
+
+    <!-- [2] 리듬게임 스테이지 & 결과/랭킹 화면 -->
+    <section id="stageView">
+      <div class="stage-top-bar">
+        <button type="button" id="btnBackSelect" class="btn-stage-ctrl">← 선곡실</button>
+        <span id="stageSongBadge" style="font-size:12px; font-weight:900; color:#fbbf24; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+        <button type="button" id="btnQuickRetry" class="btn-stage-ctrl restart">🔄 재시작</button>
+      </div>
+
+      <!-- 터치 인터랙션 통합 캐비닛 (캔버스 레인 + 하단 패드 모두 멀티터치 & 슬라이드 지원) -->
+      <div class="rhythm-cabinet" id="interactiveStageZone">
+        <div class="cabinet-hud">
+          <div>SCORE <strong id="hudScore" style="color:#38bdf8; font-size:13.5px;">000,000</strong></div>
+          <div>RATE <strong id="hudAcc" style="color:#fbbf24;">100.0%</strong></div>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <span style="font-size:10.5px; color:#cbd5e1;">HP</span>
+            <div class="hp-bar-wrap"><div id="hudHpFill" class="hp-bar-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="canvas-stage-wrap">
+          <canvas id="rhythmCanvas" width="520" height="440"></canvas>
+        </div>
+        <div id="touchDeck" class="touch-deck"></div>
+      </div>
+
+      <!-- 플레이 완료 후 표시되는 결과창 & 순위표 -->
+      <div id="postStageSection">
+        <div id="resultContainer"></div>
+
+        <div class="rank-card">
+          <div class="rank-head">
+            <div class="rank-title" id="rankBoardTitle">🏆 명예의 전당</div>
+            <button type="button" id="btnCopyRank" style="font-size:11.5px; font-weight:900; color:#fbbf24;">📋 순위표 복사</button>
+          </div>
+          <div style="font-size:11.5px; color:#94a3b8; margin-bottom:8px;">
+            내 최고 점수는 자동 등록되며, 단톡방 친구의 점수도 직접 입력해 랭킹을 겨룰 수 있습니다.
+          </div>
+          <div class="manual-add-row">
+            <input type="text" id="friendNickInput" placeholder="친구 닉네임" class="manual-input" style="width:36%;" />
+            <input type="number" id="friendScoreInput" placeholder="점수 숫자" class="manual-input" style="flex:1;" />
+            <button type="button" id="btnAddFriend" class="btn-add-score">+ 점수 등록</button>
+          </div>
+          <div id="rankList" class="rank-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastMsg" class="toast">복사되었습니다!</div>
+
+  <script>
+    // ==================== 1. 모바일 대응 Web Audio 신디사이저 엔진 ====================
+    const Synth = (function() {
+      let ctx = null;
+      let enabled = localStorage.getItem("arcade_sound") !== "OFF";
+
+      const MIDI_FREQ = {};
+      for (let m = 24; m <= 108; m++) {
+        MIDI_FREQ[m] = 440 * Math.pow(2, (m - 69) / 12);
+      }
+
+      function ensureCtx() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC({ latencyHint: "interactive" });
+        }
+        if (ctx && ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      // iOS Safari 등 모바일 브라우저 첫 터치 오디오 잠금 즉시 해제
+      ["touchstart", "pointerdown", "click"].forEach(evt => {
+        window.addEventListener(evt, () => {
+          if (enabled && ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+        }, { passive: true });
+      });
+
+      return {
+        isEnabled() { return enabled; },
+        unlock() {
+          const c = ensureCtx();
+          if (!c) return;
+          // 무음 버퍼 1프레임 재생으로 iOS 웹오디오 즉시 활성화
+          const b = c.createBuffer(1, 1, 22050);
+          const s = c.createBufferSource();
+          s.buffer = b;
+          s.connect(c.destination);
+          s.start(0);
+        },
+        toggle() {
+          enabled = !enabled;
+          localStorage.setItem("arcade_sound", enabled ? "ON" : "OFF");
+          if (enabled) { this.unlock(); this.uiClick(); }
+          return enabled;
+        },
+        uiClick() {
+          const c = ensureCtx(); if (!c) return;
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(660, c.currentTime);
+          g.gain.setValueAtTime(0.09, c.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.06);
+          o.connect(g); g.connect(c.destination);
+          o.start(); o.stop(c.currentTime + 0.06);
+        },
+        kick(vol = 0.24) {
+          const c = ensureCtx(); if (!c) return;
+          const t = c.currentTime;
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(145, t);
+          o.frequency.exponentialRampToValueAtTime(36, t + 0.14);
+          g.gain.setValueAtTime(vol, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+          o.connect(g); g.connect(c.destination);
+          o.start(t); o.stop(t + 0.16);
+        },
+        snare(vol = 0.14) {
+          const c = ensureCtx(); if (!c) return;
+          const t = c.currentTime;
+          const bufSize = Math.floor(c.sampleRate * 0.11);
+          const buf = c.createBuffer(1, bufSize, c.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.35));
+          const noise = c.createBufferSource();
+          noise.buffer = buf;
+          const filter = c.createBiquadFilter();
+          filter.type = "highpass";
+          filter.frequency.value = 900;
+          const g = c.createGain();
+          g.gain.setValueAtTime(vol, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+          noise.connect(filter); filter.connect(g); g.connect(c.destination);
+          noise.start(t);
+        },
+        hat(vol = 0.06) {
+          const c = ensureCtx(); if (!c) return;
+          const t = c.currentTime;
+          const bufSize = Math.floor(c.sampleRate * 0.045);
+          const buf = c.createBuffer(1, bufSize, c.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.25));
+          const src = c.createBufferSource();
+          src.buffer = buf;
+          const hp = c.createBiquadFilter();
+          hp.type = "highpass";
+          hp.frequency.value = 5500;
+          const g = c.createGain();
+          g.gain.setValueAtTime(vol, t);
+          src.connect(hp); hp.connect(g); g.connect(c.destination);
+          src.start(t);
+        },
+        scratch() {
+          const c = ensureCtx(); if (!c) return;
+          const t = c.currentTime;
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = "sawtooth";
+          o.frequency.setValueAtTime(240, t);
+          o.frequency.linearRampToValueAtTime(780, t + 0.055);
+          o.frequency.linearRampToValueAtTime(190, t + 0.12);
+          const bp = c.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = 1200;
+          bp.Q.value = 2.5;
+          g.gain.setValueAtTime(0.18, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+          o.connect(bp); bp.connect(g); g.connect(c.destination);
+          o.start(t); o.stop(t + 0.13);
+        },
+        bass(midi, dur = 0.18) {
+          const c = ensureCtx(); if (!c) return;
+          const t = c.currentTime;
+          const freq = MIDI_FREQ[midi] || 110;
+          const o = c.createOscillator(), lp = c.createBiquadFilter(), g = c.createGain();
+          o.type = "sawtooth";
+          o.frequency.setValueAtTime(freq, t);
+          lp.type = "lowpass";
+          lp.frequency.setValueAtTime(950, t);
+          lp.frequency.exponentialRampToValueAtTime(220, t + dur);
+          g.gain.setValueAtTime(0.13, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o.connect(lp); lp.connect(g); g.connect(c.destination);
+          o.start(t); o.stop(t + dur);
+        },
+        lead(midi, wave = "sawtooth", dur = 0.20, vol = 0.13) {
+          const c = ensureCtx(); if (!c) return;
+          const t = c.currentTime;
+          const freq = MIDI_FREQ[midi] || 440;
+          const o1 = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
+          o1.type = wave;
+          o2.type = wave === "sawtooth" ? "square" : "triangle";
+          o1.frequency.setValueAtTime(freq, t);
+          o2.frequency.setValueAtTime(freq * 1.004, t);
+          g.gain.setValueAtTime(vol, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          o1.connect(g); o2.connect(g); g.connect(c.destination);
+          o1.start(t); o2.start(t);
+          o1.stop(t + dur); o2.stop(t + dur);
+        },
+        miss() {
+          const c = ensureCtx(); if (!c) return;
+          const t = c.currentTime;
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = "sawtooth";
+          o.frequency.setValueAtTime(135, t);
+          o.frequency.linearRampToValueAtTime(85, t + 0.1);
+          g.gain.setValueAtTime(0.08, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+          o.connect(g); g.connect(c.destination);
+          o.start(t); o.stop(t + 0.11);
+        },
+        fanfare() {
+          const c = ensureCtx(); if (!c) return;
+          const t = c.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            const o = c.createOscillator(), g = c.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(f, t + idx * 0.08);
+            g.gain.setValueAtTime(0.14, t + idx * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.08 + 0.25);
+            o.connect(g); g.connect(c.destination);
+            o.start(t + idx * 0.08); o.stop(t + idx * 0.08 + 0.25);
+          });
+        }
+      };
+    })();
+
+    const soundBtn = document.getElementById("btnToggleSound");
+    function refreshSoundUI() {
+      if (Synth.isEnabled()) {
+        soundBtn.textContent = "🔊 사운드 ON";
+        soundBtn.classList.remove("muted");
+      } else {
+        soundBtn.textContent = "🔇 무음";
+        soundBtn.classList.add("muted");
+      }
+    }
+    refreshSoundUI();
+    soundBtn.addEventListener("click", () => {
+      const on = Synth.toggle();
+      refreshSoundUI();
+      showToast(on ? "🔊 신디사이저 사운드 ON" : "🔇 무음 모드");
+    });
+
+    // ==================== 2. 키 모드 4종 설정 ====================
+    const KEY_MODES = {
+      "4K": {
+        id: "4K",
+        name: "4K BASIC",
+        guide: "모바일 양손 엄지 최적! (PC 키보드: D · F · J · K)",
+        lanes: [
+          { code: "KeyD", label: "1", sub: "D", type: "WHITE", color: "#f8fafc", beam: "rgba(248,250,252,0.38)" },
+          { code: "KeyF", label: "2", sub: "F", type: "BLUE", color: "#38bdf8", beam: "rgba(56,189,248,0.44)" },
+          { code: "KeyJ", label: "3", sub: "J", type: "BLUE", color: "#38bdf8", beam: "rgba(56,189,248,0.44)" },
+          { code: "KeyK", label: "4", sub: "K", type: "WHITE", color: "#f8fafc", beam: "rgba(248,250,252,0.38)" }
+        ]
+      },
+      "5K": {
+        id: "5K",
+        name: "5K RUBY",
+        guide: "루비 5키 모드 (PC 키보드: S · D · SPACE · J · K)",
+        lanes: [
+          { code: "KeyS", label: "1", sub: "S", type: "WHITE", color: "#f8fafc", beam: "rgba(248,250,252,0.38)" },
+          { code: "KeyD", label: "2", sub: "D", type: "BLUE", color: "#38bdf8", beam: "rgba(56,189,248,0.44)" },
+          { code: "Space", label: "★", sub: "SPC", type: "GOLD", color: "#fbbf24", beam: "rgba(251,191,36,0.48)" },
+          { code: "KeyJ", label: "4", sub: "J", type: "BLUE", color: "#38bdf8", beam: "rgba(56,189,248,0.44)" },
+          { code: "KeyK", label: "5", sub: "K", type: "WHITE", color: "#f8fafc", beam: "rgba(248,250,252,0.38)" }
+        ]
+      },
+      "5KS": {
+        id: "5KS",
+        name: "5K + SCR",
+        guide: "EZ2 정통 6레인 (키보드: SHIFT + S · D · SPACE · J · K)",
+        lanes: [
+          { code: "ShiftLeft", altCode: "KeyA", label: "SCR", sub: "SHIFT", type: "SCR", color: "#f43f5e", beam: "rgba(244,63,94,0.5)" },
+          { code: "KeyS", label: "1", sub: "S", type: "WHITE", color: "#f8fafc", beam: "rgba(248,250,252,0.38)" },
+          { code: "KeyD", label: "2", sub: "D", type: "BLUE", color: "#38bdf8", beam: "rgba(56,189,248,0.44)" },
+          { code: "Space", label: "★", sub: "SPC", type: "GOLD", color: "#fbbf24", beam: "rgba(251,191,36,0.48)" },
+          { code: "KeyJ", label: "4", sub: "J", type: "BLUE", color: "#38bdf8", beam: "rgba(56,189,248,0.44)" },
+          { code: "KeyK", label: "5", sub: "K", type: "WHITE", color: "#f8fafc", beam: "rgba(248,250,252,0.38)" }
+        ]
+      },
+      "7KS": {
+        id: "7KS",
+        name: "7K + SCR",
+        guide: "태블릿 가로/PC 추천 (SHIFT + S · D · F · SPC · J · K · L)",
+        lanes: [
+          { code: "ShiftLeft", altCode: "KeyA", label: "SCR", sub: "SHF", type: "SCR", color: "#f43f5e", beam: "rgba(244,63,94,0.5)" },
+          { code: "KeyS", label: "1", sub: "S", type: "WHITE", color: "#f8fafc", beam: "rgba(248,250,252,0.38)" },
+          { code: "KeyD", label: "2", sub: "D", type: "BLUE", color: "#38bdf8", beam: "rgba(56,189,248,0.44)" },
+          { code: "KeyF", label: "3", sub: "F", type: "WHITE", color: "#f8fafc", beam: "rgba(248,250,252,0.38)" },
+          { code: "Space", label: "★", sub: "SPC", type: "GOLD", color: "#fbbf24", beam: "rgba(251,191,36,0.48)" },
+          { code: "KeyJ", label: "5", sub: "J", type: "WHITE", color: "#f8fafc", beam: "rgba(248,250,252,0.38)" },
+          { code: "KeyK", label: "6", sub: "K", type: "BLUE", color: "#38bdf8", beam: "rgba(56,189,248,0.44)" },
+          { code: "KeyL", label: "7", sub: "L", type: "WHITE", color: "#f8fafc", beam: "rgba(248,250,252,0.38)" }
+        ]
+      }
+    };
+
+    // ==================== 3. 수록곡 18곡 라인업 ====================
+    const TRACKS = [
+      // EASY (Lv.1 ~ 4)
+      { id: "sunny_breeze", title: "Sunny Day Breeze", genre: "POP HOUSE", bpm: 112, level: 2, tier: "EASY", icon: "☀️", color: "#10b981", wave: "triangle", root: 60, scale: [0,2,4,7,9,12], prog: [0,5,3,4], bars: 18, density: 0.34 },
+      { id: "velvet_lounge", title: "Midnight Velvet", genre: "LO-FI GROOVE", bpm: 105, level: 3, tier: "EASY", icon: "🌙", color: "#6366f1", wave: "sine", root: 57, scale: [0,3,5,7,10,12], prog: [0,3,5,4], bars: 18, density: 0.38 },
+      { id: "pixel_arcade", title: "8-Bit Coin Rush", genre: "CHIPTUNE", bpm: 122, level: 3, tier: "EASY", icon: "👾", color: "#22c55e", wave: "square", root: 64, scale: [0,2,4,7,9,12], prog: [0,4,5,3], bars: 20, density: 0.42 },
+      { id: "emerald_drive", title: "Coastline Drive", genre: "SYNTH POP", bpm: 118, level: 4, tier: "EASY", icon: "🌴", color: "#14b8a6", wave: "sawtooth", root: 62, scale: [0,2,4,7,9,11], prog: [0,4,2,5], bars: 20, density: 0.46 },
+
+      // NORMAL (Lv.5 ~ 8)
+      { id: "look_out_funk", title: "Look Out! Funky Jam", genre: "DISCO FUNK", bpm: 126, level: 5, tier: "NORMAL", icon: "🕺", color: "#f59e0b", wave: "sawtooth", root: 58, scale: [0,2,3,5,7,10], prog: [0,3,4,3], bars: 22, density: 0.52 },
+      { id: "seoul_express", title: "Midnight Express 88", genre: "SYNTHWAVE", bpm: 132, level: 6, tier: "NORMAL", icon: "🌃", color: "#3b82f6", wave: "sawtooth", root: 57, scale: [0,2,3,5,7,8,10], prog: [0,5,3,4], bars: 22, density: 0.56 },
+      { id: "ruby_starlight", title: "Ruby Starlight", genre: "EURO DANCE", bpm: 138, level: 7, tier: "NORMAL", icon: "💎", color: "#ec4899", wave: "sawtooth", root: 60, scale: [0,2,3,5,7,8,10], prog: [0,4,5,3], bars: 24, density: 0.60 },
+      { id: "envy_phantom", title: "Phantom Mask", genre: "ELECTRO TECH", bpm: 142, level: 8, tier: "NORMAL", icon: "🎭", color: "#8b5cf6", wave: "square", root: 55, scale: [0,2,3,6,7,8,11], prog: [0,1,4,0], bars: 24, density: 0.64 },
+      { id: "cyber_skyline", title: "Neon Horizon", genre: "TRANCE", bpm: 145, level: 8, tier: "NORMAL", icon: "🚀", color: "#06b6d4", wave: "sawtooth", root: 62, scale: [0,2,3,5,7,10,12], prog: [0,5,2,4], bars: 24, density: 0.66 },
+
+      // HARD (Lv.9 ~ 12)
+      { id: "lie_lie_rave", title: "Mirage Mirage", genre: "HAPPY RAVE", bpm: 152, level: 9, tier: "HARD", icon: "⚡", color: "#f97316", wave: "sawtooth", root: 65, scale: [0,2,4,5,7,9,11], prog: [0,4,5,2], bars: 26, density: 0.72 },
+      { id: "lucid_paradox", title: "Lucid Paradox", genre: "DRUM & BASS", bpm: 162, level: 10, tier: "HARD", icon: "🌀", color: "#0ea5e9", wave: "sawtooth", root: 58, scale: [0,2,3,5,7,8,10], prog: [0,3,5,4], bars: 28, density: 0.75 },
+      { id: "crimson_vampire", title: "Scarlet Nocturne", genre: "GOTHIC SYMPHONY", bpm: 156, level: 11, tier: "HARD", icon: "🩸", color: "#e11d48", wave: "sawtooth", root: 57, scale: [0,2,3,5,7,8,11], prog: [0,4,1,4], bars: 28, density: 0.79 },
+      { id: "minus_gravity", title: "Zero-G Spacewalk", genre: "TECHNO RAVE", bpm: 160, level: 11, tier: "HARD", icon: "🪐", color: "#a855f7", wave: "square", root: 60, scale: [0,3,5,6,7,10,12], prog: [0,2,3,1], bars: 28, density: 0.81 },
+      { id: "voltage_turntable", title: "Turntable Overdrive", genre: "BREAKBEAT", bpm: 158, level: 12, tier: "HARD", icon: "💿", color: "#eab308", wave: "sawtooth", root: 55, scale: [0,2,3,5,7,10,12], prog: [0,5,3,4], bars: 28, density: 0.84 },
+
+      // BOSS (Lv.13 ~ 16)
+      { id: "valhalla_saga", title: "Odin's Judgment", genre: "EPIC ARTWORK", bpm: 168, level: 13, tier: "BOSS", icon: "⚔️", color: "#dc2626", wave: "sawtooth", root: 62, scale: [0,2,3,5,7,8,11], prog: [0,3,4,0], bars: 30, density: 0.88 },
+      { id: "black_market_99", title: "Underground 2099", genre: "HARDCORE TECH", bpm: 174, level: 14, tier: "BOSS", icon: "☢️", color: "#f43f5e", wave: "square", root: 53, scale: [0,1,4,5,7,8,10], prog: [0,1,3,1], bars: 30, density: 0.91 },
+      { id: "hyper_dimension", title: "Dimension Breaker", genre: "PSY-SPEEDCORE", bpm: 180, level: 15, tier: "BOSS", icon: "🔥", color: "#be123c", wave: "sawtooth", root: 60, scale: [0,2,3,6,7,8,11], prog: [0,4,5,4], bars: 32, density: 0.94 },
+      { id: "kamui_genesis", title: "👑 GENESIS : FINAL MIX", genre: "OMEGA BOSS", bpm: 188, level: 16, tier: "BOSS", icon: "👑", color: "#fbbf24", wave: "sawtooth", root: 57, scale: [0,2,3,5,7,8,11,12], prog: [0,5,1,4], bars: 34, density: 0.98 }
+    ];
+
+    // ==================== 4. 디바이스 감지 및 기본 모드 자동 세팅 ====================
+    const isMobileScreen = window.matchMedia("(max-width: 768px)").matches || ("ontouchstart" in window && window.innerWidth < 900);
+    const savedNick = localStorage.getItem("arcade_nick");
+    let playerNick = savedNick || "이로로";
+    if (savedNick) document.getElementById("djNickInput").value = savedNick;
+
+    // 모바일 접속 시 엄지 플레이가 가장 쾌적한 4K 모드를 기본 활성화, PC는 5KS 기본 활성화
+    let currentMode = isMobileScreen ? "4K" : "5KS";
+    let noteSpeed = 2.0;
+    let autoScratch = false;
+    let hapticEnabled = true;
+    let currentFilter = "ALL";
+    let activeTrack = null;
+
+    function syncModeTabUI() {
+      document.querySelectorAll("#modeTabs .mode-tab").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === currentMode);
+      });
+      document.getElementById("keyGuideLabel").textContent = KEY_MODES[currentMode].guide;
+    }
+    syncModeTabUI();
+
+    function triggerHaptic(ms = 12) {
+      if (hapticEnabled && navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch (_) {}
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    document.getElementById("btnSaveNick").addEventListener("click", () => {
+      const v = document.getElementById("djNickInput").value.trim();
+      if (!v) { showToast("DJ 닉네임을 입력해 주세요!"); return; }
+      playerNick = v;
+      localStorage.setItem("arcade_nick", playerNick);
+      Synth.uiClick();
+      showToast("🎧 DJ [" + playerNick + "] 프로필 저장 완료!");
+      if (activeTrack) renderRanking();
+    });
+
+    // 시드 기반 결정론적 채보 생성기
+    function makeSeededRng(seedStr) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        h ^= seedStr.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return function() {
+        h += 0x6D2B79F5;
+        let t = Math.imul(h ^ (h >>> 15), 1 | h);
+        t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function generateChart(track, modeKey) {
+      const mode = KEY_MODES[modeKey];
+      const laneCount = mode.lanes.length;
+      const hasScr = mode.lanes[0].type === "SCR";
+      const rng = makeSeededRng(track.id + "_" + modeKey);
+
+      const stepSec = (60 / track.bpm) / 4;
+      const totalSteps = track.bars * 16;
+      const leadInSec = 2.0;
+
+      const notes = [];
+      const bgEvents = [];
+      const laneBusyUntil = new Array(laneCount).fill(-1);
+
+      for (let step = 0; step < totalSteps; step++) {
+        const t = leadInSec + step * stepSec;
+        const barIdx = Math.floor(step / 16);
+        const stepInBar = step % 16;
+        const chordDeg = track.prog[barIdx % track.prog.length];
+        const bassMidi = track.root - 12 + (track.scale[chordDeg % track.scale.length] || 0);
+
+        if (stepInBar % 4 === 0) bgEvents.push({ time: t, kind: "KICK", played: false });
+        if (stepInBar === 4 || stepInBar === 12) bgEvents.push({ time: t, kind: "SNARE", played: false });
+        if (stepInBar % 2 === 1) bgEvents.push({ time: t, kind: "HAT", played: false });
+        if (stepInBar % 2 === 0) bgEvents.push({ time: t, kind: "BASS", midi: bassMidi + (stepInBar % 4 === 2 ? 12 : 0), played: false });
+
+        if (barIdx >= track.bars - 1 && stepInBar > 4) continue;
+
+        let beatWeight = 0.22;
+        if (stepInBar % 4 === 0) beatWeight = 0.92;
+        else if (stepInBar % 2 === 0) beatWeight = 0.62;
+        else if (track.level >= 9) beatWeight = 0.42;
+
+        const prob = beatWeight * track.density;
+        if (rng() < prob) {
+          if (hasScr && (stepInBar === 0 || (track.level >= 10 && stepInBar === 8)) && rng() < (0.28 + track.level * 0.015)) {
+            if (laneBusyUntil[0] < step) {
+              notes.push({
+                lane: 0, time: t, endTime: t, isLong: false,
+                midi: 0, isScr: true, hit: false, holding: false, missed: false
+              });
+              laneBusyUntil[0] = step + 1;
+            }
+          }
+
+          const startLane = hasScr ? 1 : 0;
+          const avail = [];
+          for (let l = startLane; l < laneCount; l++) {
+            if (laneBusyUntil[l] < step) avail.push(l);
+          }
+          if (avail.length === 0) continue;
+
+          const chosenLane = avail[Math.floor(rng() * avail.length)];
+          const scaleNote = track.scale[(step + chosenLane + chordDeg) % track.scale.length];
+          const midi = track.root + scaleNote + (rng() < 0.25 ? 12 : 0);
+
+          const canLong = (stepInBar % 4 === 0) && (barIdx < track.bars - 2) && rng() < 0.18;
+          const holdSteps = canLong ? (rng() < 0.5 ? 4 : 6) : 0;
+
+          notes.push({
+            lane: chosenLane,
+            time: t,
+            endTime: t + holdSteps * stepSec,
+            isLong: holdSteps > 0,
+            midi,
+            isScr: false,
+            hit: false,
+            holding: false,
+            missed: false
+          });
+          laneBusyUntil[chosenLane] = step + holdSteps;
+
+          // 모바일 엄지 플레이 배려: 동시치기(Chord)는 최대 2개까지만 생성
+          if (track.level >= 6 && stepInBar % 4 === 0 && avail.length >= 2 && rng() < (track.level * 0.025)) {
+            const rest = avail.filter(x => x !== chosenLane);
+            const subLane = rest[Math.floor(rng() * rest.length)];
+            const subMidi = midi + (rng() < 0.5 ? 4 : 7);
+            notes.push({
+              lane: subLane, time: t, endTime: t, isLong: false,
+              midi: subMidi, isScr: false, hit: false, holding: false, missed: false
+            });
+            laneBusyUntil[subLane] = step;
+          }
+        }
+      }
+
+      const endTime = leadInSec + totalSteps * stepSec + 1.4;
+      return { notes, bgEvents, endTime };
+    }
+
+    // ==================== 5. 로비 옵션 & 트랙 리스트 ====================
+    function rankKey(trackId, modeId) { return `ez2_rank_${trackId}_${modeId}`; }
+    function bestKey(trackId, modeId) { return `ez2_best_${trackId}_${modeId}`; }
+
+    function renderTrackList() {
+      const grid = document.getElementById("trackGrid");
+      const list = TRACKS.filter(t => currentFilter === "ALL" || t.tier === currentFilter);
+
+      grid.innerHTML = list.map(tr => {
+        const bestRaw = localStorage.getItem(bestKey(tr.id, currentMode));
+        const bestObj = bestRaw ? JSON.parse(bestRaw) : null;
+        const lvClass = tr.tier === "EASY" ? "lv-easy" : (tr.tier === "NORMAL" ? "lv-norm" : (tr.tier === "HARD" ? "lv-hard" : "lv-boss"));
+        return `
+          <button type="button" class="track-card" onclick="startTrack('${tr.id}')">
+            <div class="disc-icon" style="background: radial-gradient(circle, #090d16 24%, ${tr.color} 100%);">
+              ${tr.icon}
+            </div>
+            <div class="track-info">
+              <div class="track-top">
+                <span class="genre-tag">${tr.genre}</span>
+                <span class="lv-badge ${lvClass}">${tr.tier} Lv.${tr.level}</span>
+              </div>
+              <div class="track-title">${tr.title}</div>
+              <div class="track-meta">
+                <span>BPM ${tr.bpm} · ${KEY_MODES[currentMode].name}</span>
+                <span class="track-best">${bestObj ? `${bestObj.grade} (${bestObj.score.toLocaleString()})` : "NEW"}</span>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    document.querySelectorAll("#modeTabs .mode-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        Synth.uiClick();
+        currentMode = btn.dataset.mode;
+        syncModeTabUI();
+        renderTrackList();
+      });
+    });
+
+    document.querySelectorAll("#speedGroup .spd-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        Synth.uiClick();
+        document.querySelectorAll("#speedGroup .spd-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        noteSpeed = Number(btn.dataset.spd);
+      });
+    });
+
+    const autoScrBtn = document.getElementById("btnAutoScr");
+    autoScrBtn.addEventListener("click", () => {
+      Synth.uiClick();
+      autoScratch = !autoScratch;
+      autoScrBtn.classList.toggle("on", autoScratch);
+      autoScrBtn.textContent = autoScratch ? "💿 오토 스크래치: ON" : "💿 오토 스크래치: OFF";
+    });
+
+    const hapticBtn = document.getElementById("btnHaptic");
+    hapticBtn.addEventListener("click", () => {
+      hapticEnabled = !hapticEnabled;
+      if (hapticEnabled) triggerHaptic(20);
+      Synth.uiClick();
+      hapticBtn.classList.toggle("on", hapticEnabled);
+      hapticBtn.textContent = hapticEnabled ? "📳 터치 진동: ON" : "📳 터치 진동: OFF";
+    });
+
+    document.querySelectorAll("#diffFilters .filter-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        Synth.uiClick();
+        document.querySelectorAll("#diffFilters .filter-chip").forEach(c => c.classList.remove("active"));
+        chip.classList.add("active");
+        currentFilter = chip.dataset.filter;
+        renderTrackList();
+      });
+    });
+
+    // ==================== 6. 모바일 특화 멀티터치 & 슬라이드 엔진 ====================
+    let gameRaf = null;
+    let gameState = null;
+
+    // 멀티터치 포인터 추적 맵: pointerId -> 현재 누르고 있는 laneIdx
+    const activePointers = new Map();
+    const activeKeys = new Set();
+
+    function stopGameLoop() {
+      if (gameRaf) { cancelAnimationFrame(gameRaf); gameRaf = null; }
+      activePointers.clear();
+      activeKeys.clear();
+      document.body.classList.remove("playing-lock");
+      gameState = null;
+    }
+
+    function showSelectView() {
+      stopGameLoop();
+      activeTrack = null;
+      document.getElementById("selectView").style.display = "block";
+      document.getElementById("stageView").style.display = "none";
+      document.getElementById("postStageSection").style.display = "none";
+      renderTrackList();
+    }
+
+    document.getElementById("btnBackSelect").addEventListener("click", () => { Synth.uiClick(); showSelectView(); });
+    document.getElementById("btnTopTrackList").addEventListener("click", () => { Synth.uiClick(); showSelectView(); });
+    document.getElementById("btnQuickRetry").addEventListener("click", () => {
+      if (activeTrack) startTrack(activeTrack.id);
+    });
+
+    // 특정 레인에 아직 다른 손가락이나 키보드가 눌러져 있는지 확인
+    function isLaneStillHeld(laneIdx) {
+      for (const l of activePointers.values()) {
+        if (l === laneIdx) return true;
+      }
+      if (gameState) {
+        const ln = gameState.mode.lanes[laneIdx];
+        if (ln && (activeKeys.has(ln.code) || (ln.altCode && activeKeys.has(ln.altCode)))) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    // 화면(캔버스 레인 또는 하단 터치패드) X좌표로 몇 번 레인인지 즉시 계산
+    const stageZone = document.getElementById("interactiveStageZone");
+    function getLaneFromClientX(clientX) {
+      if (!gameState) return -1;
+      const rect = stageZone.getBoundingClientRect();
+      const relX = clientX - rect.left;
+      if (relX < 0 || relX > rect.width) return -1;
+      const laneCount = gameState.mode.lanes.length;
+      return Math.min(laneCount - 1, Math.max(0, Math.floor((relX / rect.width) * laneCount)));
+    }
+
+    stageZone.addEventListener("pointerdown", e => {
+      if (!gameState || gameState.finished) return;
+      e.preventDefault();
+      Synth.unlock();
+      try { stageZone.setPointerCapture(e.pointerId); } catch (_) {}
+
+      const laneIdx = getLaneFromClientX(e.clientX);
+      if (laneIdx >= 0) {
+        const wasHeld = isLaneStillHeld(laneIdx);
+        activePointers.set(e.pointerId, laneIdx);
+        if (!wasHeld) triggerLaneDown(laneIdx);
+      }
+    });
+
+    // 손가락을 떼지 않고 옆 레인으로 미끄러지듯 밀었을 때(Slide/Drag) 자연스럽게 다음 건반 타격!
+    stageZone.addEventListener("pointermove", e => {
+      if (!gameState || gameState.finished) return;
+      if (!activePointers.has(e.pointerId)) return;
+      e.preventDefault();
+
+      const prevLane = activePointers.get(e.pointerId);
+      const nextLane = getLaneFromClientX(e.clientX);
+
+      if (nextLane >= 0 && nextLane !== prevLane) {
+        activePointers.set(e.pointerId, nextLane);
+        if (!isLaneStillHeld(prevLane)) triggerLaneUp(prevLane);
+        triggerLaneDown(nextLane);
+      }
+    });
+
+    function handlePointerEnd(e) {
+      if (!activePointers.has(e.pointerId)) return;
+      e.preventDefault();
+      const prevLane = activePointers.get(e.pointerId);
+      activePointers.delete(e.pointerId);
+      if (!isLaneStillHeld(prevLane)) {
+        triggerLaneUp(prevLane);
+      }
+    }
+    stageZone.addEventListener("pointerup", handlePointerEnd);
+    stageZone.addEventListener("pointercancel", handlePointerEnd);
+
+    // PC 키보드 동시 지원
+    window.addEventListener("keydown", e => {
+      if (!gameState || gameState.finished) return;
+      if (e.repeat) return;
+      const idx = gameState.mode.lanes.findIndex(l => l.code === e.code || l.altCode === e.code);
+      if (idx >= 0) {
+        e.preventDefault();
+        const wasHeld = isLaneStillHeld(idx);
+        activeKeys.add(e.code);
+        if (!wasHeld) triggerLaneDown(idx);
+      }
+    });
+
+    window.addEventListener("keyup", e => {
+      activeKeys.delete(e.code);
+      if (!gameState) return;
+      const idx = gameState.mode.lanes.findIndex(l => l.code === e.code || l.altCode === e.code);
+      if (idx >= 0) {
+        e.preventDefault();
+        if (!isLaneStillHeld(idx)) triggerLaneUp(idx);
+      }
+    });
+
+    window.startTrack = function(trackId) {
+      Synth.unlock();
+      Synth.uiClick();
+      stopGameLoop();
+
+      const track = TRACKS.find(t => t.id === trackId);
+      activeTrack = track;
+      const mode = KEY_MODES[currentMode];
+      const chart = generateChart(track, currentMode);
+
+      document.getElementById("selectView").style.display = "none";
+      document.getElementById("stageView").style.display = "flex";
+      document.getElementById("postStageSection").style.display = "none";
+      document.getElementById("resultContainer").innerHTML = "";
+      document.body.classList.add("playing-lock");
+      window.scrollTo(0, 0);
+
+      document.getElementById("stageSongBadge").textContent = `${track.icon} ${track.title} [${mode.name} · Lv.${track.level}]`;
+
+      buildTouchDeck(mode);
+      renderRanking();
+
+      gameState = {
+        track,
+        mode,
+        notes: chart.notes,
+        bgEvents: chart.bgEvents,
+        endTime: chart.endTime,
+        startPerf: performance.now(),
+        lanePressed: new Array(mode.lanes.length).fill(false),
+        laneBeams: new Array(mode.lanes.length).fill(0),
+        hp: 100,
+        score: 0,
+        combo: 0,
+        maxCombo: 0,
+        counts: { KOOL: 0, COOL: 0, GOOD: 0, MISS: 0 },
+        judgeText: "",
+        judgeColor: "#ffffff",
+        judgeTimer: 0,
+        sparks: [],
+        discAngle: 0,
+        finished: false,
+        failed: false
+      };
+
+      updateHudUI();
+      gameRaf = requestAnimationFrame(runStageFrame);
+    };
+
+    function buildTouchDeck(mode) {
+      const deck = document.getElementById("touchDeck");
+      deck.style.gridTemplateColumns = `repeat(${mode.lanes.length}, 1fr)`;
+      deck.innerHTML = mode.lanes.map((ln, idx) => {
+        let cls = "key-pad";
+        if (ln.type === "SCR") cls += " lane-scr";
+        else if (ln.type === "BLUE") cls += " lane-blue";
+        else if (ln.type === "GOLD") cls += " lane-gold";
+        return `
+          <div class="${cls}" data-lane="${idx}">
+            <span class="k-cap">${ln.type === "SCR" ? "💿" : ln.label}</span>
+            <span class="k-sub">${ln.sub}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function registerJudgement(type, laneIdx) {
+      const gs = gameState;
+      gs.counts[type]++;
+      gs.judgeText = type;
+      gs.judgeTimer = 26;
+
+      const totalNotes = Math.max(1, gs.notes.length);
+      const baseUnit = 1000000 / totalNotes;
+
+      if (type === "KOOL") {
+        gs.combo++;
+        gs.score += baseUnit * 1.0;
+        gs.hp = Math.min(100, gs.hp + 2.4);
+        gs.judgeColor = "#38bdf8";
+      } else if (type === "COOL") {
+        gs.combo++;
+        gs.score += baseUnit * 0.8;
+        gs.hp = Math.min(100, gs.hp + 1.4);
+        gs.judgeColor = "#fde047";
+      } else if (type === "GOOD") {
+        gs.combo++;
+        gs.score += baseUnit * 0.5;
+        gs.hp = Math.min(100, gs.hp + 0.5);
+        gs.judgeColor = "#34d399";
+      } else if (type === "MISS") {
+        gs.combo = 0;
+        gs.hp = Math.max(0, gs.hp - 7.0);
+        gs.judgeColor = "#f43f5e";
+        if (gs.hp <= 0) {
+          gs.failed = true;
+          finishStage();
+        }
+      }
+
+      if (gs.combo > gs.maxCombo) gs.maxCombo = gs.combo;
+
+      if (type !== "MISS" && laneIdx !== undefined) {
+        const canvas = document.getElementById("rhythmCanvas");
+        const laneW = canvas.width / gs.mode.lanes.length;
+        const cx = laneIdx * laneW + laneW / 2;
+        for (let i = 0; i < 10; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.6 + Math.random() * 4.4;
+          gs.sparks.push({
+            x: cx,
+            y: 392,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.5,
+            color: gs.judgeColor,
+            life: 18
+          });
+        }
+      }
+      updateHudUI();
+    }
+
+    function triggerLaneDown(laneIdx) {
+      if (!gameState || gameState.finished) return;
+      const gs = gameState;
+      gs.lanePressed[laneIdx] = true;
+      gs.laneBeams[laneIdx] = 1.0;
+      triggerHaptic(10);
+
+      const padEl = document.querySelector(`#touchDeck .key-pad[data-lane="${laneIdx}"]`);
+      if (padEl) padEl.classList.add("pressed");
+
+      const nowSec = (performance.now() - gs.startPerf) / 1000;
+      const lnInfo = gs.mode.lanes[laneIdx];
+
+      // 모바일 터치 지연을 배려한 넉넉한 판정 윈도우 (±175ms)
+      let target = null;
+      let bestDiff = 0.175;
+      for (const n of gs.notes) {
+        if (n.lane !== laneIdx || n.hit || n.missed || n.holding) continue;
+        const diff = Math.abs(n.time - nowSec);
+        if (diff <= bestDiff) {
+          bestDiff = diff;
+          target = n;
+        }
+      }
+
+      if (target) {
+        if (target.isScr) Synth.scratch();
+        else Synth.lead(target.midi, gs.track.wave, target.isLong ? 0.35 : 0.19);
+
+        if (target.isLong) {
+          target.holding = true;
+        } else {
+          target.hit = true;
+        }
+
+        if (bestDiff <= 0.055) registerJudgement("KOOL", laneIdx);
+        else if (bestDiff <= 0.110) registerJudgement("COOL", laneIdx);
+        else registerJudgement("GOOD", laneIdx);
+      } else {
+        if (lnInfo.type === "SCR") Synth.scratch();
+        else Synth.hat(0.03);
+      }
+    }
+
+    function triggerLaneUp(laneIdx) {
+      const padEl = document.querySelector(`#touchDeck .key-pad[data-lane="${laneIdx}"]`);
+      if (padEl) padEl.classList.remove("pressed");
+      if (!gameState || gameState.finished) return;
+
+      const gs = gameState;
+      gs.lanePressed[laneIdx] = false;
+      const nowSec = (performance.now() - gs.startPerf) / 1000;
+
+      for (const n of gs.notes) {
+        if (n.lane === laneIdx && n.holding && !n.hit) {
+          if (nowSec >= n.endTime - 0.16) {
+            n.hit = true;
+            n.holding = false;
+            gs.score += (1000000 / Math.max(1, gs.notes.length)) * 0.25;
+            updateHudUI();
+          } else {
+            n.missed = true;
+            n.holding = false;
+            registerJudgement("MISS", laneIdx);
+          }
+        }
+      }
+    }
+
+    function computeAccuracy(counts) {
+      const total = counts.KOOL + counts.COOL + counts.GOOD + counts.MISS;
+      if (total === 0) return 100.0;
+      const weighted = counts.KOOL * 100 + counts.COOL * 80 + counts.GOOD * 50;
+      return weighted / total;
+    }
+
+    function updateHudUI() {
+      if (!gameState) return;
+      const sc = Math.round(gameState.score);
+      document.getElementById("hudScore").textContent = String(sc).padStart(6, "0").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      document.getElementById("hudAcc").textContent = computeAccuracy(gameState.counts).toFixed(1) + "%";
+      document.getElementById("hudHpFill").style.width = Math.round(gameState.hp) + "%";
+    }
+
+    function runStageFrame() {
+      if (!gameState || gameState.finished) return;
+      const gs = gameState;
+      const canvas = document.getElementById("rhythmCanvas");
+      const ctx = canvas.getContext("2d");
+      const nowSec = (performance.now() - gs.startPerf) / 1000;
+
+      for (const ev of gs.bgEvents) {
+        if (!ev.played && nowSec >= ev.time) {
+          ev.played = true;
+          if (ev.kind === "KICK") Synth.kick();
+          else if (ev.kind === "SNARE") Synth.snare();
+          else if (ev.kind === "HAT") Synth.hat();
+          else if (ev.kind === "BASS") Synth.bass(ev.midi);
+        }
+      }
+
+      for (const n of gs.notes) {
+        if (n.hit || n.missed) continue;
+
+        if (autoScratch && n.isScr && !n.hit && Math.abs(nowSec - n.time) <= 0.028) {
+          n.hit = true;
+          gs.laneBeams[0] = 1.0;
+          Synth.scratch();
+          registerJudgement("KOOL", 0);
+          continue;
+        }
+
+        if (n.holding && nowSec >= n.endTime) {
+          n.hit = true;
+          n.holding = false;
+          gs.score += (1000000 / Math.max(1, gs.notes.length)) * 0.3;
+          registerJudgement("KOOL", n.lane);
+          continue;
+        }
+
+        if (!n.holding && nowSec - n.time > 0.175) {
+          n.missed = true;
+          Synth.miss();
+          registerJudgement("MISS", n.lane);
+          if (gs.finished) return;
+        }
+      }
+
+      if (nowSec >= gs.endTime) {
+        finishStage();
+        return;
+      }
+
+      const W = canvas.width;
+      const H = canvas.height;
+      const JUDGE_Y = 392;
+      const laneCount = gs.mode.lanes.length;
+      const laneW = W / laneCount;
+      const pxPerSec = 265 * noteSpeed;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const beatPulse = Math.abs(Math.sin(nowSec * (gs.track.bpm / 60) * Math.PI));
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+      bgGrad.addColorStop(0, "#050814");
+      bgGrad.addColorStop(0.6, "#0b1329");
+      bgGrad.addColorStop(1, "#111827");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = gs.track.color + "18";
+      for (let i = 0; i < 12; i++) {
+        const bh = 30 + Math.sin(nowSec * 6 + i) * 25 + beatPulse * 35;
+        ctx.fillRect(i * (W / 12) + 4, JUDGE_Y - bh, (W / 12) - 8, bh);
+      }
+
+      for (let l = 0; l < laneCount; l++) {
+        const lx = l * laneW;
+        const ln = gs.mode.lanes[l];
+
+        if (gs.lanePressed[l]) gs.laneBeams[l] = 0.88;
+        else gs.laneBeams[l] = Math.max(0, gs.laneBeams[l] - 0.08);
+
+        if (gs.laneBeams[l] > 0) {
+          const beamGrad = ctx.createLinearGradient(0, JUDGE_Y, 0, 50);
+          beamGrad.addColorStop(0, ln.beam);
+          beamGrad.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = beamGrad;
+          ctx.globalAlpha = gs.laneBeams[l];
+          ctx.fillRect(lx + 1, 50, laneW - 2, JUDGE_Y - 50);
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.18)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(lx, 0);
+        ctx.lineTo(lx, H);
+        ctx.stroke();
+      }
+
+      if (gs.mode.lanes[0].type === "SCR") {
+        gs.discAngle += 0.06 + (gs.laneBeams[0] * 0.25);
+        ctx.save();
+        ctx.translate(laneW / 2, 36);
+        ctx.rotate(gs.discAngle);
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.fillStyle = "#f43f5e";
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(14, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 모바일 시인성을 높인 두꺼운 판정선 글로우
+      ctx.fillStyle = "rgba(56, 189, 248, 0.28)";
+      ctx.fillRect(0, JUDGE_Y - 7, W, 14);
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(0, JUDGE_Y);
+      ctx.lineTo(W, JUDGE_Y);
+      ctx.stroke();
+
+      const progRatio = Math.min(1, nowSec / gs.endTime);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(0, 0, W * progRatio, 5);
+
+      // 모바일 화면에서도 잘 보이도록 노트 두께 18px 적용
+      const noteH = 18;
+      for (const n of gs.notes) {
+        if (n.hit || n.missed) continue;
+        const ln = gs.mode.lanes[n.lane];
+        const lx = n.lane * laneW + 4;
+        const nw = laneW - 8;
+
+        const headY = n.holding ? JUDGE_Y : (JUDGE_Y - (n.time - nowSec) * pxPerSec);
+        const tailY = JUDGE_Y - (n.endTime - nowSec) * pxPerSec;
+
+        if (headY < -30 && tailY < -30) continue;
+        if (tailY > H + 30) continue;
+
+        if (n.isLong) {
+          ctx.fillStyle = ln.color + "70";
+          const bodyTop = Math.max(-20, tailY);
+          const bodyBot = Math.min(JUDGE_Y, headY);
+          if (bodyBot > bodyTop) {
+            ctx.fillRect(lx + 4, bodyTop, nw - 8, bodyBot - bodyTop);
+            ctx.strokeStyle = ln.color;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(lx + 4, bodyTop, nw - 8, bodyBot - bodyTop);
+          }
+        }
+
+        ctx.fillStyle = ln.color;
+        ctx.shadowColor = ln.color;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.roundRect(lx, headY - noteH / 2, nw, noteH, 5);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(lx + 4, headY - 2.5, nw - 8, 4);
+      }
+
+      for (let i = gs.sparks.length - 1; i >= 0; i--) {
+        const sp = gs.sparks[i];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.life--;
+        ctx.globalAlpha = sp.life / 18;
+        ctx.fillStyle = sp.color;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        if (sp.life <= 0) gs.sparks.splice(i, 1);
+      }
+
+      ctx.textAlign = "center";
+      if (gs.combo >= 2) {
+        ctx.font = "900 44px sans-serif";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+        ctx.fillText(gs.combo, W / 2, 165);
+        ctx.font = "900 13px sans-serif";
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillText("COMBO", W / 2, 185);
+      }
+
+      if (gs.judgeTimer > 0) {
+        gs.judgeTimer--;
+        const scale = 1 + (gs.judgeTimer / 26) * 0.24;
+        ctx.save();
+        ctx.translate(W / 2, 232);
+        ctx.scale(scale, scale);
+        ctx.font = "900 30px sans-serif";
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = "#020617";
+        ctx.strokeText(gs.judgeText + "!", 0, 0);
+        ctx.fillStyle = gs.judgeColor;
+        ctx.fillText(gs.judgeText + "!", 0, 0);
+        ctx.restore();
+      }
+
+      if (nowSec < 1.8) {
+        ctx.font = "900 20px sans-serif";
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillText("TOUCH LANES OR PADS!", W / 2, 115);
+      }
+
+      gameRaf = requestAnimationFrame(runStageFrame);
+    }
+
+    // ==================== 7. 결과 정산 및 랭킹 등록 ====================
+    function finishStage() {
+      if (!gameState || gameState.finished) return;
+      const gs = gameState;
+      gs.finished = true;
+      activePointers.clear();
+      activeKeys.clear();
+      if (gameRaf) { cancelAnimationFrame(gameRaf); gameRaf = null; }
+
+      // 플레이 종료 시 모바일 풀스크린 고정을 풀고 결과창으로 자동 스크롤
+      document.body.classList.remove("playing-lock");
+      document.getElementById("stageView").style.display = "block";
+      document.getElementById("postStageSection").style.display = "block";
+
+      const finalScore = Math.round(gs.score);
+      const acc = computeAccuracy(gs.counts);
+      const isAllCombo = (gs.counts.MISS === 0 && gs.notes.length > 0);
+
+      let grade = "F";
+      if (!gs.failed) {
+        if (acc >= 96) grade = "S+";
+        else if (acc >= 92) grade = "S";
+        else if (acc >= 85) grade = "A+";
+        else if (acc >= 75) grade = "A";
+        else if (acc >= 65) grade = "B";
+        else grade = "C";
+      }
+
+      if (!gs.failed) {
+        Synth.fanfare();
+        triggerHaptic(60);
+        saveTrackRecord(gs.track.id, gs.mode.id, playerNick, finalScore, grade, true);
+      } else {
+        Synth.miss();
+        triggerHaptic(120);
+      }
+
+      const shareMsg = `🎧 [EZ2-BEAT 모바일 리듬 스테이션]\n🎵 곡명: ${gs.track.title} (${gs.mode.name} Lv.${gs.track.level})\n👤 DJ ${playerNick} — ${grade} 랭크! ${isAllCombo ? "🔥ALL COMBO! " : ""}\n📊 점수: ${finalScore.toLocaleString()}점 (정확도 ${acc.toFixed(1)}% / 최대 ${gs.maxCombo}콤보)\n모바일로 이 기록 깰 사람?!`;
+
+      document.getElementById("resultContainer").innerHTML = `
+        <div class="result-banner">
+          <div style="font-size:12.5px; font-weight:900; color:#93c5fd;">
+            ${gs.failed ? "💥 STAGE FAILED (그루브 게이지 소진)" : (isAllCombo ? "🌟 ALL COMBO CLEAR!! 🌟" : "🎉 STAGE CLEAR!!")}
+          </div>
+          <div class="grade-giant">${grade}</div>
+          <div style="font-size:20px; font-weight:900; margin-top:4px;">
+            ${finalScore.toLocaleString()} 점 <span style="font-size:13px; color:#fbbf24;">(${acc.toFixed(1)}%)</span>
+          </div>
+          <div style="font-size:12px; color:#cbd5e1; margin-top:2px;">MAX COMBO: ${gs.maxCombo}</div>
+
+          <div class="judge-breakdown">
+            <div style="color:#38bdf8;">KOOL<br/>${gs.counts.KOOL}</div>
+            <div style="color:#fde047;">COOL<br/>${gs.counts.COOL}</div>
+            <div style="color:#34d399;">GOOD<br/>${gs.counts.GOOD}</div>
+            <div style="color:#f43f5e;">MISS<br/>${gs.counts.MISS}</div>
+          </div>
+
+          <div class="share-row">
+            <button type="button" class="btn-retry" onclick="startTrack('${gs.track.id}')">🔄 다시 연주하기</button>
+            <button type="button" class="btn-share" id="btnShareResult">💬 단톡방 기록 자랑</button>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btnShareResult").onclick = () => copyText(shareMsg);
+      setTimeout(() => {
+        document.getElementById("postStageSection").scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
+    }
+
+    function copyText(text) {
+      Synth.uiClick();
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast("✅ 클립보드 복사 완료! 단톡방에 붙여넣으세요."));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("✅ 클립보드 복사 완료! 단톡방에 붙여넣으세요.");
+      }
+    }
+
+    function saveTrackRecord(trackId, modeId, nick, scoreVal, gradeStr, isSelf) {
+      if (isSelf) {
+        const bKey = bestKey(trackId, modeId);
+        const prev = JSON.parse(localStorage.getItem(bKey) || "null");
+        if (!prev || scoreVal > prev.score) {
+          localStorage.setItem(bKey, JSON.stringify({ score: scoreVal, grade: gradeStr || "A" }));
+        }
+      }
+
+      const rKey = rankKey(trackId, modeId);
+      const list = JSON.parse(localStorage.getItem(rKey) || "[]");
+      const idx = list.findIndex(x => x.nick === nick);
+      if (idx >= 0) {
+        if (scoreVal > list[idx].score) list[idx].score = scoreVal;
+      } else {
+        list.push({ nick, score: scoreVal });
+      }
+      localStorage.setItem(rKey, JSON.stringify(list));
+      renderRanking();
+    }
+
+    function renderRanking() {
+      if (!activeTrack) return;
+      const modeName = KEY_MODES[currentMode].name;
+      document.getElementById("rankBoardTitle").textContent = `🏆 [${activeTrack.title} - ${modeName}] 순위표`;
+
+      const rKey = rankKey(activeTrack.id, currentMode);
+      const list = JSON.parse(localStorage.getItem(rKey) || "[]");
+      const wrap = document.getElementById("rankList");
+
+      if (list.length === 0) {
+        wrap.innerHTML = `<div style="text-align:center; padding:14px; color:#64748b; font-size:12px;">아직 등록된 DJ 기록이 없습니다. 첫 1위에 도전하세요!</div>`;
+        return;
+      }
+
+      list.sort((a, b) => b.score - a.score);
+      const medals = ["🥇", "🥈", "🥉"];
+      wrap.innerHTML = list.map((item, i) => {
+        const isMe = item.nick === playerNick;
+        return `
+          <div class="rank-row" style="${isMe ? 'border:1px solid #38bdf8;' : ''}">
+            <span style="font-weight:900; min-width:32px;">${medals[i] || (i + 1) + "위"}</span>
+            <span style="flex:1; font-weight:800;">${item.nick} ${isMe ? '<span style="color:#38bdf8; font-size:11px;">(나)</span>' : ''}</span>
+            <span style="font-weight:900; color:#fbbf24;">${Math.round(item.score).toLocaleString()}점</span>
+            <button type="button" style="color:#64748b; font-size:11px; margin-left:8px;" onclick="removeRank('${item.nick.replace(/'/g, "\\'")}')">✕</button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.removeRank = function(nick) {
+      if (!activeTrack) return;
+      Synth.uiClick();
+      const rKey = rankKey(activeTrack.id, currentMode);
+      const list = JSON.parse(localStorage.getItem(rKey) || "[]").filter(x => x.nick !== nick);
+      localStorage.setItem(rKey, JSON.stringify(list));
+      renderRanking();
+    };
+
+    document.getElementById("btnAddFriend").addEventListener("click", () => {
+      if (!activeTrack) return;
+      const fn = document.getElementById("friendNickInput").value.trim();
+      const fs = document.getElementById("friendScoreInput").value.trim();
+      if (!fn || fs === "") { showToast("친구 닉네임과 점수를 모두 입력해 주세요!"); return; }
+      Synth.uiClick();
+      saveTrackRecord(activeTrack.id, currentMode, fn, Number(fs), "A", false);
+      document.getElementById("friendNickInput").value = "";
+      document.getElementById("friendScoreInput").value = "";
+      showToast(`✅ [${fn}] DJ 기록이 등록되었습니다!`);
+    });
+
+    document.getElementById("btnCopyRank").addEventListener("click", () => {
+      if (!activeTrack) return;
+      const rKey = rankKey(activeTrack.id, currentMode);
+      const list = JSON.parse(localStorage.getItem(rKey) || "[]");
+      if (list.length === 0) { showToast("복사할 랭킹 기록이 없습니다."); return; }
+      list.sort((a, b) => b.score - a.score);
+      const lines = [
+        `🏆 [EZ2-BEAT · ${activeTrack.title} (${KEY_MODES[currentMode].name}) 순위표]`,
+        "────────────────────"
+      ];
+      list.forEach((it, idx) => {
+        lines.push(`${idx + 1}위. DJ ${it.nick} — ${Math.round(it.score).toLocaleString()}점`);
+      });
+      lines.push("────────────────────");
+      lines.push("다음 도전자 DJ 누구?! 🔥");
+      copyText(lines.join("\n"));
+    });
+
+    // 초기 선곡 리스트 렌더링
+    renderTrackList();
+  </script>
+</body>
+</html>
