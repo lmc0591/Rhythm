@@ -668,6 +668,12 @@
     }
     .nick-modal-btn:active { transform: scale(0.98); }
   </style>
+  <!-- Firebase 활동 로그: Firebase가 준비되기 전에 생긴 기록은 대기열에 쌓아 두었다가 보냄 -->
+  <script>
+    window.FB_SITE = "rhythm";
+    window.FBTrack = window.FBTrack || { q: [], log: function () { this.q.push([].slice.call(arguments)); } };
+  </script>
+  <script type="module" src="./firebase-tracker.js"></script>
 </head>
 <body>
 
@@ -1520,6 +1526,7 @@
 
       buildTouchDeck(mode);
       renderRanking();
+      window.FBTrack.log("game_start", { gameId: track.id, mode: mode.id });
 
       gameState = {
         track,
@@ -1948,6 +1955,7 @@
         else if (acc >= 65) grade = "B";
         else grade = "C";
       }
+      window.FBTrack.log("game_end", { gameId: gs.track.id, mode: gs.mode.id, score: finalScore, grade: grade });
 
       if (!gs.failed) {
         Synth.fanfare();
